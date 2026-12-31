@@ -1,0 +1,168 @@
+[
+  {
+    "name": "search_hotels",
+    "description": "Tìm danh sách khách sạn theo điểm đến và khoảng giá. Dùng khi khách chưa chọn khách sạn cụ thể. Giá trả về chỉ để tham khảo, không xác nhận còn phòng. Không dùng để xem phòng trống theo ngày (dùng check_availability).",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "destination": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Thành phố, ví dụ Đà Lạt"
+        },
+        "min_price": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "VND mỗi đêm"
+        },
+        "max_price": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "VND mỗi đêm"
+        },
+        "amenities": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "wifi",
+              "pool",
+              "breakfast",
+              "gym",
+              "parking",
+              "spa"
+            ]
+          }
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "default": 5
+        }
+      },
+      "required": [
+        "destination"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_hotel_details",
+    "description": "Lấy thông tin cố định của một khách sạn: mô tả, tiện ích, loại phòng, giờ nhận và trả phòng. Dùng khi khách hỏi về một khách sạn đã xác định. Không trả về giá hoặc phòng trống theo ngày (dùng check_availability). Nếu chỉ có tên khách sạn, gọi search_hotels trước.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "hotel_id": {
+          "type": "string",
+          "pattern": "^HT-[0-9]{3}$",
+          "description": "Lấy từ search_hotels, không tự tạo"
+        }
+      },
+      "required": [
+        "hotel_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "check_availability",
+    "description": "Kiểm tra phòng trống và giá chính xác của 1 đến 5 khách sạn theo ngày và số khách. Dùng khi khách hỏi còn phòng không, giá ngày nào bao nhiêu, và luôn dùng trước create_booking. Trả về offer_id có thời hạn. Không giữ phòng. Nếu thiếu ngày hoặc số khách thì hỏi khách, không tự đoán.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "hotel_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^HT-[0-9]{3}$"
+          }
+        },
+        "check_in": {
+          "type": "string",
+          "format": "date",
+          "description": "YYYY-MM-DD"
+        },
+        "check_out": {
+          "type": "string",
+          "format": "date",
+          "description": "YYYY-MM-DD, sau check_in"
+        },
+        "guests": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        }
+      },
+      "required": [
+        "hotel_ids",
+        "check_in",
+        "check_out",
+        "guests"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "create_booking",
+    "description": "Tạo booking giả lập từ một offer_id. Chỉ gọi khi có offer_id còn hạn, đã tóm tắt khách sạn, ngày, số khách, tổng tiền và hạn thanh toán 24 giờ, và khách đã đồng ý rõ ràng. Không gọi khi khách chỉ hỏi giá hoặc nhận xét. Không hỏi số thẻ, mật khẩu hay mã OTP.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "offer_id": {
+          "type": "string",
+          "pattern": "^OFR-[A-Z0-9]{8}$",
+          "description": "Lấy từ check_availability, không tự tạo"
+        },
+        "guest_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "guest_email": {
+          "type": "string",
+          "format": "email"
+        },
+        "special_requests": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Yêu cầu thêm, không đảm bảo được đáp ứng"
+        }
+      },
+      "required": [
+        "offer_id",
+        "guest_name",
+        "guest_email"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "cancel_booking",
+    "description": "Hủy một booking giả lập, gồm 2 bước. Bước 1: gọi chỉ với booking_id để xem phí, chưa hủy. Bước 2: sau khi khách đồng ý với mức phí, gọi lại kèm cancellation_token để hủy. Không dùng khi khách chỉ nói có thể không đi được.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "booking_id": {
+          "type": "string",
+          "pattern": "^BK-[0-9]+$",
+          "description": "Từ create_booking hoặc do khách cung cấp"
+        },
+        "cancellation_token": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Chỉ lấy từ kết quả bước 1. Bỏ trống ở bước 1"
+        }
+      },
+      "required": [
+        "booking_id"
+      ],
+      "additionalProperties": false
+    }
+  }
+]
