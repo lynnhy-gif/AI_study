@@ -63,7 +63,7 @@ Hai dòng trên được rút gọn từ trace (bỏ giờ và hướng gửi).
 
 ## 4. Kết quả kiểm tra: 13/13 đạt
 
-![Kết quả kiểm tra quyền](images/T03-ket-qua.png)
+![Kết quả kiểm tra quyền](T03-ket-qua.png)
 
 | Nhóm | Kiểm tra gì | Kết quả |
 |---|---|---|
