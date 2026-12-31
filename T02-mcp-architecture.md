@@ -59,7 +59,7 @@ Lưu ý với stdio: `stdout` dành cho giao thức, nên log phải ghi ra `std
 
 ## 4. Kết quả chạy thử
 
-![Client gọi MCP server](images/T02-ket-qua.png)
+![Client gọi MCP server](T02-ket-qua.png)
 
 | Bước | Kết quả |
 |---|---|
